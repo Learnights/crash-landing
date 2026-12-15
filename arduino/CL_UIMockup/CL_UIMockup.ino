@@ -86,8 +86,9 @@ static const char *INTRO[][3] = {
     {"CRASH LANDING", "Forest moon.", "Uncharted. Cold."},
     {"ESCAPE SHUTTLE", "Somewhere out there.", "It seats ONE."},
     {"YOUR SCANNER", "Burns power to scan.", "Share it... or take it."},
+    {"POWER UPS", "Arrive every minute.", "Share them or steal."},
 };
-static const uint8_t INTRO_N = 4;
+static const uint8_t INTRO_N = 5;
 
 // ---------------------------------------------------------------- globals
 U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);
