@@ -327,7 +327,8 @@ static void drawScan(const char *yellowLeft, const char *yellowRight) {
     float a = i * PI / 6;
     oled.drawPixel(cx + (int)((r - 2) * sinf(a)), cy - (int)((r - 2) * cosf(a)));
   }
-  float a = 2 * PI * ((millis() - scanStartMs) % DIAL_MS_PER_REV) / DIAL_MS_PER_REV;
+  // Hand sweeps counter-clockwise: time running out
+  float a = -2 * PI * ((millis() - scanStartMs) % DIAL_MS_PER_REV) / DIAL_MS_PER_REV;
   oled.drawLine(cx, cy, cx + (int)((r - 3) * sinf(a)), cy - (int)((r - 3) * cosf(a)));
   oled.drawDisc(cx, cy, 2);
   char buf[16];
