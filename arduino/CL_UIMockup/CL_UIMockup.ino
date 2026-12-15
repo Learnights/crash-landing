@@ -41,6 +41,7 @@ static const uint32_t VOTE_MS = 15000;       // decision window
 static const uint32_t HOLD_CHOOSE_MS = 900;  // hold left/right to lock in
 static const uint32_t HOLD_CLAIM_MS = 2000;  // hold center to claim
 static const uint32_t CLOSE_DWELL_MS = 5000; // ON FIRE this long -> beacon drops power
+static const uint32_t MIN_SCAN_MS = 1000;     // every scan costs at least this much
 static const uint32_t DIAL_MS_PER_REV = 1000;// stopwatch hand: one turn per second
 static const float WALK_SPEED = 3.0f;        // m/s while UP/DOWN held
 static const int ON_FIRE_PCT = 90;
@@ -390,7 +391,7 @@ static void drawVote() {
   centerStr(28, buf);
 
   uint32_t hl = held(B_LEFT), hr = held(B_RIGHT);
-  if (millis() < chooseFlashUntil) {  // ~120 ms inverted flash of the choice
+  if (millis() < chooseFlashUntil) {  // ~200 ms inverted flash of the choice
     oled.drawBox(0, 16, 128, 48);
     oled.setDrawColor(0);
     oled.setFont(u8g2_font_logisoso16_tr);
@@ -509,10 +510,16 @@ void loop() {
       // Scanning: allowed except during the vote before locking in
       bool canScan = bank > 0.05f && !(state == S_VOTE && myChoice == C_NONE);
       bool wantScan = btn[B_TRIG].down && canScan;
-      if (wantScan && !scanning) { scanning = true; scanStartMs = now; lastTickMs = now; }
+      if (wantScan && !scanning) {
+        // Minimum charge: the first second is paid up front, even for a tap
+        scanning = true; scanStartMs = now; lastTickMs = now;
+        bank -= min(MIN_SCAN_MS / 1000.0f, bank);
+        beatStart = 0;  // first haptic beat immediately
+      }
       if (!wantScan) scanning = false;
       if (scanning) {
-        bank -= (now - lastTickMs) / 1000.0f;
+        uint32_t paidUntil = scanStartMs + MIN_SCAN_MS;
+        if (now > paidUntil) bank -= (now - max(lastTickMs, paidUntil)) / 1000.0f;
         lastTickMs = now;
         if (bank <= 0) { bank = 0; scanning = false; playFx(FX_RAMP_DOWN); }
       }
@@ -526,10 +533,10 @@ void loop() {
       }
       if (state == S_VOTE) {
         if (held(B_LEFT) >= HOLD_CHOOSE_MS && myChoice != C_SHARE) {
-          myChoice = C_SHARE; playFx(FX_BLIP); chooseFlashUntil = now + 120;
+          myChoice = C_SHARE; playFx(FX_BLIP); chooseFlashUntil = now + 200;
         }
         if (held(B_RIGHT) >= HOLD_CHOOSE_MS && myChoice != C_STEAL) {
-          myChoice = C_STEAL; playFx(FX_BLIP); chooseFlashUntil = now + 120;
+          myChoice = C_STEAL; playFx(FX_BLIP); chooseFlashUntil = now + 200;
         }
         if ((int32_t)(now - voteEndsAt) >= 0) resolveVote();
       }

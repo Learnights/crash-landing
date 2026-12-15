@@ -39,7 +39,8 @@ the handle, haptic glued to the inside of the grip wall, rocker power switch at 
 
 - Starting bank: **15 s**.
 - Scanning drains the bank **immediately and continuously** while the trigger is held.
-  Partial seconds count, so a quick tap is a cheap peek.
+- **Minimum charge of 1 s per scan**, paid up front, so quick taps aren't a cheap way to read the
+  first pulse. The first haptic beat fires immediately on pressing.
 - **POWER UP** (share/steal), random named partner each round:
 
   | You \ Partner | Share | Steal |
