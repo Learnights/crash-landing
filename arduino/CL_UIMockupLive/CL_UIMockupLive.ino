@@ -117,6 +117,7 @@ static bool tripleBuzzed = false;
 // vote
 enum Choice : uint8_t { C_NONE, C_SHARE, C_STEAL };
 static Choice myChoice = C_NONE;
+static uint32_t chooseFlashUntil = 0;  // brief flash of the chosen word
 static const char *partner = "LEO";
 // reveal
 static Choice partnerChoice = C_NONE;
@@ -441,6 +442,14 @@ static void drawVote() {
   centerStr(28, buf);
 
   uint32_t hl = held(B_LEFT), hr = held(B_RIGHT);
+  if (millis() < chooseFlashUntil) {  // ~120 ms inverted flash of the choice
+    oled.drawBox(0, 16, 128, 48);
+    oled.setDrawColor(0);
+    oled.setFont(u8g2_font_logisoso16_tr);
+    centerStr(48, myChoice == C_SHARE ? "SHARE" : "STEAL");
+    oled.setDrawColor(1);
+    return;
+  }
   if (myChoice != C_NONE && !hl && !hr) {
     oled.setFont(u8g2_font_7x14B_tr);
     centerStr(46, "LOCKED IN");
@@ -454,10 +463,19 @@ static void drawVote() {
   oled.drawStr(128 - oled.getStrWidth("STEAL>"), 46, "STEAL>");
   uint32_t h = max(hl, hr);
   if (h) {
-    int w = 124 * min(h, HOLD_CHOOSE_MS) / HOLD_CHOOSE_MS;
-    oled.drawFrame(0, 52, 128, 10);
-    if (hl) oled.drawBox(2, 54, w, 6);
-    else oled.drawBox(126 - w, 54, w, 6);
+    // Bar travels toward the chosen word, with a pointer at its leading edge
+    const int x0 = 2, x1 = 126, y = 52;
+    int w = (x1 - x0) * min(h, HOLD_CHOOSE_MS) / HOLD_CHOOSE_MS;
+    oled.drawFrame(0, y, 128, 10);
+    if (hl) {               // SHARE: grows right -> left
+      int lead = x1 - w;
+      oled.drawBox(lead, y + 2, w, 6);
+      oled.drawTriangle(lead - 5, y + 5, lead, y, lead, y + 10);
+    } else {                // STEAL: grows left -> right
+      int lead = x0 + w;
+      oled.drawBox(x0, y + 2, w, 6);
+      oled.drawTriangle(lead + 5, y + 5, lead, y, lead, y + 10);
+    }
   } else {
     oled.setFont(u8g2_font_5x7_tr);
     centerStr(60, "hold a direction");
@@ -560,8 +578,12 @@ void loop() {
         if ((int32_t)(now - nextVoteAt) >= 0) startVote();
       }
       if (state == S_VOTE) {
-        if (held(B_LEFT) >= HOLD_CHOOSE_MS && myChoice != C_SHARE) { myChoice = C_SHARE; playFx(FX_BLIP); }
-        if (held(B_RIGHT) >= HOLD_CHOOSE_MS && myChoice != C_STEAL) { myChoice = C_STEAL; playFx(FX_BLIP); }
+        if (held(B_LEFT) >= HOLD_CHOOSE_MS && myChoice != C_SHARE) {
+          myChoice = C_SHARE; playFx(FX_BLIP); chooseFlashUntil = now + 120;
+        }
+        if (held(B_RIGHT) >= HOLD_CHOOSE_MS && myChoice != C_STEAL) {
+          myChoice = C_STEAL; playFx(FX_BLIP); chooseFlashUntil = now + 120;
+        }
         if ((int32_t)(now - voteEndsAt) >= 0) resolveVote();
       }
       if (state == S_REVEAL && (now > revealUntil || pressed(B_CENTER))) enter(S_PLAY);
