@@ -5,9 +5,13 @@ The devices should also be reusable by adults and other groups.
 
 ## Story
 
-The players have crash-landed on a wooded planet. Somewhere in the woods is a beacon that can call
-for rescue. Each player has a scanner that can sense the beacon, but scanning burns power, and the
-only way to get more power is to deal with the other survivors.
+Prison transport **TX-9** has crash-landed on an uncharted, cold forest moon with its convicts aboard.
+Somewhere in the woods is an escape shuttle, and **it seats one**. Each prisoner has a scanner that
+can sense the shuttle's beacon, but scanning burns power, and the only way to get more is to deal with
+the other prisoners. Betrayal is necessary, and so is cooperation, in moderation.
+
+Flavor text (reveal screens, intro, win screen) leans into the convict theme: "Honor among thieves",
+"Should have read their file", "The warden saw that coming". See `arduino/CL_UIMockup`.
 
 ## Pieces
 
@@ -145,7 +149,7 @@ Cap PWM at ~70 % on a full LiPo (motor rated ~3 V).
 
 1. ~~Range-test firmware, beacon + seeker~~ (working indoors 13 Dec).
 2. Outdoor range test, then replace placeholder thresholds with real data.
-3. **UI mockup on breadboard** (next): screens, joystick, trigger, LED standing in for haptics,
+3. **UI mockup on breadboard** (`arduino/CL_UIMockup`, in testing): screens, joystick, trigger, LED standing in for haptics,
    simulated signal via joystick up/down.
 4. Hub game logic + controller networking.
 5. One adult playtest to tune the economy.
