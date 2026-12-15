@@ -85,10 +85,12 @@ static const char *INTRO[][3] = {
     {"TRANSPORT TX-9", "Prisoner manifest:", "6 souls. 1 hull breach."},
     {"CRASH LANDING", "Forest moon.", "Uncharted. Cold."},
     {"ESCAPE SHUTTLE", "Somewhere out there.", "It seats ONE."},
-    {"YOUR SCANNER", "Burns power to scan.", "Share it... or take it."},
-    {"POWER UPS", "Arrive every minute.", "Share them or steal."},
+    {"YOUR SCANNER", "Almost worthless.", ""},
+    {"POWER UPS", "Every minute.", ""},
+    {"TRUST OR BETRAY", "Cooperation pays.", ""},
+    {"", "....so does", "stealing...."},  // no heading: drawn large, centered
 };
-static const uint8_t INTRO_N = 5;
+static const uint8_t INTRO_N = 7;
 
 // ---------------------------------------------------------------- globals
 U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);
@@ -559,10 +561,16 @@ void loop() {
         oled.drawStr(0, 63, "CENTER to begin");
         break;
       case S_INTRO:
-        drawYellow(INTRO[introPage][0], nullptr);
-        oled.setFont(u8g2_font_6x10_tr);
-        oled.drawStr(0, 32, INTRO[introPage][1]);
-        oled.drawStr(0, 46, INTRO[introPage][2]);
+        if (INTRO[introPage][0][0]) {
+          drawYellow(INTRO[introPage][0], nullptr);
+          oled.setFont(u8g2_font_6x10_tr);
+          oled.drawStr(0, 32, INTRO[introPage][1]);
+          oled.drawStr(0, 46, INTRO[introPage][2]);
+        } else {
+          oled.setFont(u8g2_font_7x14B_tr);
+          centerStr(32, INTRO[introPage][1]);
+          centerStr(48, INTRO[introPage][2]);
+        }
         oled.setFont(u8g2_font_5x7_tr);
         snprintf(buf, sizeof(buf), "%d/%d  CENTER >", introPage + 1, INTRO_N);
         oled.drawStr(128 - oled.getStrWidth(buf), 63, buf);
