@@ -16,7 +16,7 @@ and the only way to earn more is to share or steal with another survivor.
 | `docs/HARDWARE.md` | Pinouts, wiring, parts, board quirks |
 | `docs/RANGE_TEST.md` | Outdoor range-test procedure |
 | `firmware/` | PlatformIO project (VS Code). Envs: `beacon_s3`, `beacon_c3`, `seeker_c3` |
-| `arduino/` | Same firmware as Arduino IDE sketches, plus `CL_HardwareTest`, `CL_UITest` (controller wiring check) and `CL_UIMockup` (full controller UI with a simulated hub) |
+| `arduino/` | Same firmware as Arduino IDE sketches, plus `CL_HardwareTest`, `CL_UITest` (controller wiring check) and `CL_UIMockup` (full controller UI with a simulated hub) and `CL_UIMockupLive` (same, using the real beacon signal) |
 
 ## Status
 
