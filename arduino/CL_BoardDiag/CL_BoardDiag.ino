@@ -49,7 +49,6 @@ static void testChip() {
                 ESP.getChipRevision(), ESP.getChipCores(), (unsigned long)ESP.getCpuFreqMHz());
   Serial.printf("   Flash      %lu KB\n", (unsigned long)(ESP.getFlashChipSize() / 1024));
   Serial.printf("   Free heap  %lu KB\n", (unsigned long)(ESP.getFreeHeap() / 1024));
-  Serial.printf("   MAC        %s\n", WiFi.macAddress().c_str());
   Serial.printf("   Last reset %s\n", resetReason());
   Serial.printf("   Temp       %.1f C (rough, internal sensor)\n", temperatureRead());
 }
@@ -64,7 +63,11 @@ static void testPulls() {
     pinMode(g, INPUT_PULLDOWN); delay(5);
     int dn = digitalRead(g);
     pinMode(g, INPUT);
-    if (up == HIGH && dn == LOW) {
+    if (g == 9 && up == HIGH && dn == HIGH) {
+      // D9 is the BOOT pin: the XIAO has its own pull-up resistor on it, which the weak
+      // internal pull-down can't overcome. Reading HIGH both ways is normal.
+      Serial.printf("   ok    %-3s (GPIO%d) HIGH both ways = normal (board's BOOT pull-up)\n", PINS[i].label, g);
+    } else if (up == HIGH && dn == LOW) {
       Serial.printf("   ok    %-3s (GPIO%d)\n", PINS[i].label, g);
     } else {
       snprintf(buf, sizeof(buf), "%-3s (GPIO%d) pullup=%d pulldown=%d -> %s", PINS[i].label, g, up, dn,
@@ -123,6 +126,7 @@ static void testRadio() {
   WiFi.mode(WIFI_STA);
   WiFi.disconnect();
   delay(100);
+  Serial.printf("   MAC        %s\n", WiFi.macAddress().c_str());
   int n = WiFi.scanNetworks();
   if (n < 0) fail("Wi-Fi scan failed");
   else {
