@@ -1,14 +1,15 @@
 // ============================================================================
 // CRASH LANDING - controller UI hardware test (XIAO ESP32C3)
 //
-//   LED      : flashes
+//   Haptic   : 3 short buzzes at start-up, a buzz on every button press,
+//              and a steady buzz while the TRIGGER is held (D10)
 //   OLED     : scrolling message (blue area), last input in the yellow strip
 //   Inputs   : every press / release printed to the Serial Monitor (115200)
 //
 // Wiring:
 //   D0  (GPIO2)  joystick LEFT        D7  (GPIO20) joystick UP
 //   D2  (GPIO4)  TRIGGER (scanner)    D9  (GPIO9)  joystick DOWN
-//   D3  (GPIO5)  joystick CENTER      D10 (GPIO10) LED -> 330R -> GND
+//   D3  (GPIO5)  joystick CENTER      D10 (GPIO10) haptic driver signal (or LED -> 330R -> GND)
 //   D6  (GPIO21) joystick RIGHT (1k)  D4/D5        OLED SDA/SCL
 //   Joystick VCC -> 3V3, GND + COM -> GND
 //
@@ -20,7 +21,12 @@
 
 static const uint8_t PIN_SDA = 6;
 static const uint8_t PIN_SCL = 7;
-static const uint8_t PIN_LED = 10;
+static const uint8_t PIN_HAPTIC = 10;
+
+// Haptic strength 0-255. 255 = full. If the motor is fed straight from the
+// battery (4.2 V when full) instead of 3V3, use about 180 (~70%).
+static const uint8_t HAPTIC_DUTY = 255;
+static const uint32_t PRESS_BUZZ_MS = 120;   // buzz length on each press
 
 struct Input {
   const char *name;
@@ -53,12 +59,12 @@ static int scrollX = 128;
 static int msgWidth = 0;
 static uint32_t lastScroll = 0;
 static char lastEvent[24] = "PRESS SOMETHING";
-static uint32_t flashUntil = 0;
+static uint32_t buzzUntil = 0;
 
 static void printBanner() {
   Serial.println();
   Serial.println("=== CRASH LANDING : UI HARDWARE TEST ===");
-  Serial.println("Press each joystick direction, the center, and the trigger.");
+  Serial.println("Press each joystick direction, the center, and the trigger. Each press buzzes.");
   Serial.println("Each should print PRESSED and released (with hold time).");
   Serial.println("Idle state of every input (should all be 'up'):");
   for (uint8_t i = 0; i < NUM_INPUTS; i++) {
@@ -72,7 +78,8 @@ void setup() {
   Serial.begin(115200);
   delay(1500);  // time for the Serial Monitor to connect
 
-  pinMode(PIN_LED, OUTPUT);
+  pinMode(PIN_HAPTIC, OUTPUT);
+  analogWrite(PIN_HAPTIC, 0);
   for (uint8_t i = 0; i < NUM_INPUTS; i++) {
     pinMode(inputs[i].pin, INPUT_PULLUP);
     inputs[i].stable = inputs[i].lastRead = digitalRead(inputs[i].pin);
@@ -85,6 +92,13 @@ void setup() {
   msgWidth = oled.getStrWidth(MESSAGE);
 
   printBanner();
+
+  // Start-up check: three short buzzes
+  for (int i = 0; i < 3; i++) {
+    analogWrite(PIN_HAPTIC, HAPTIC_DUTY); delay(80);
+    analogWrite(PIN_HAPTIC, 0); delay(120);
+  }
+  Serial.println("Haptic: you should have felt 3 short buzzes at start-up.");
 }
 
 void loop() {
@@ -101,7 +115,7 @@ void loop() {
         in.pressedAt = now;
         Serial.printf("%-8s PRESSED   (%s)\n", in.name, in.label);
         snprintf(lastEvent, sizeof(lastEvent), "%s", in.name);
-        flashUntil = now + 80;  // quick LED blip on every press
+        buzzUntil = now + PRESS_BUZZ_MS;  // buzz on every press
       } else {
         Serial.printf("%-8s released  after %lu ms\n", in.name,
                       (unsigned long)(now - in.pressedAt));
@@ -109,9 +123,9 @@ void loop() {
     }
   }
 
-  // ---- LED: steady 1 Hz flash, plus a blip on any press ----
-  bool beat = (now % 1000) < 120;
-  digitalWrite(PIN_LED, (beat || now < flashUntil) ? HIGH : LOW);
+  // ---- Haptic: short buzz on any press, steady while TRIGGER is held ----
+  bool triggerHeld = inputs[0].stable == LOW;  // inputs[0] = TRIGGER
+  analogWrite(PIN_HAPTIC, (triggerHeld || now < buzzUntil) ? HAPTIC_DUTY : 0);
 
   // ---- OLED ----
   if (now - lastScroll >= 16) {
