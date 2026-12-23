@@ -128,6 +128,22 @@ Cap PWM at ~70 % on a full LiPo (motor rated ~3 V).
 - Hot/cold readings use **only direct beacon pings**, never relayed packets.
 - Optional later: flooding relay (message ID + hop limit) so controllers and bonus boxes extend range.
 
+## Hub firmware (arduino/CL_Hub), 23 Dec 2026
+
+- Runs on the S3 DevKit. Game engine in `game.h` is plain C++ and tested on a PC (`tests/hub_sim.cpp`).
+- Protocol v2 (`protocol.h`): PING unchanged (v1, every 100 ms), STATE hub->all every 0.5 s plus
+  bursts on events (220 bytes, all players' private fields), HELLO scanner->hub (20 bytes, running
+  scan total, vote, claim flag, beacon dBm, battery). Everything is state, not events, so lost
+  packets don't matter.
+- Hub owns every bank: bank = credits - scanner's running scan total (survives scanner reboots).
+- Decisions taken: votes can change until the deadline; no vote = SHARE (setting); odd count =
+  hub partners one player and picks at random ("???"); absent players get no stipend and trickle
+  1 s/s to a present partner during the vote; claim needs the hub to hear the scanner >= -85 dBm.
+- Sound: MAX98357A (BCLK 15, LRC 16, DIN 17), two 8 ohm speakers in parallel. Fanfare + launch
+  roar x3 on claim; "Find beacon" beeps for packing up. No other sounds (they'd give it away).
+- Dashboard on the hub's own **hidden** Wi-Fi (so phones can't hot/cold it): roster, start/end,
+  live banks/signal/votes, trust report, settings (all tuning numbers), sound test.
+
 ## Later / optional ideas
 
 - **Bonus boxes:** Super Mini + piezo hidden in the woods; beep when someone is near; claim for +15 s.

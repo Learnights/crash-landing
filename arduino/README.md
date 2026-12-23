@@ -7,6 +7,14 @@ Three sketches (four with the C3 beacon option). Open each one's .ino file in th
                      LED and buttons. Same sketch works on both boards.
   CL_Beacon        - beacon firmware for the ESP32-S3
   CL_Seeker        - seeker firmware for the XIAO ESP32C3
+  CL_Hub           - PRODUCTION beacon/hub for the ESP32-S3: runs the game,
+                     plays the claim fanfare (MAX98357A + speakers) and serves
+                     the phone dashboard. Board ESP32S3 Dev Module, USB CDC On
+                     Boot ENABLED, upload through the LEFT (native USB) port.
+                     Keep all its files (game.h, protocol.h, sound.h,
+                     dashboard.h) in the CL_Hub folder next to CL_Hub.ino.
+                     Dashboard: join the hidden Wi-Fi "CrashLanding-Hub"
+                     (password tx9escape), open http://192.168.4.1
 
 One-time setup
 --------------
