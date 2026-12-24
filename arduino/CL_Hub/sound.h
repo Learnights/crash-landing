@@ -50,9 +50,12 @@ static float envelope(uint32_t i, uint32_t n, uint32_t attack, uint32_t release)
 }
 
 // Plays one note; returns false if stopped.
+static volatile uint8_t volCap = 100;  // per-sound limit (start-up chirp is quiet)
+
 static bool playNote(const Note &nt) {
   uint32_t n = (uint32_t)nt.ms * RATE / 1000;
-  float amp = (volume / 100.0f) * (volume / 100.0f) * 26000.0f;  // loudness curve
+  uint8_t v = volume < volCap ? volume : volCap;
+  float amp = (v / 100.0f) * (v / 100.0f) * 26000.0f;  // loudness curve
   float ph = 0;
   uint32_t i = 0;
   while (i < n) {
@@ -105,6 +108,7 @@ static void task(void *) {
     if (xQueueReceive(queue, &id, 0) == pdTRUE) {
       stopFlag = false;
       busy = true;
+      volCap = (id == SND_BOOT) ? 30 : 100;
       switch (id) {
         case SND_BOOT: playSeq(BOOT, 3, 1); break;
         case SND_CLAIM: playSeq(CLAIM, sizeof(CLAIM) / sizeof(CLAIM[0]), 3); break;

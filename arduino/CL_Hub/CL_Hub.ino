@@ -371,7 +371,7 @@ void setup() {
   webBegin();
 
   snd::setVolume(eng.s.volume);
-  if (snd::begin(PIN_I2S_BCLK, PIN_I2S_LRC, PIN_I2S_DIN)) snd::play(snd::SND_BOOT);
+  snd::begin(PIN_I2S_BCLK, PIN_I2S_LRC, PIN_I2S_DIN);  // start-up chirp plays from loop(), 3 s in
 
   eng.log("Hub ready. %u names in roster", eng.nPlayers);
 }
@@ -395,6 +395,9 @@ void loop() {
 
   web.handleClient();
   handleButtons();
+
+  static bool chirped = false;  // quiet chirp once power has settled, to show the speakers work
+  if (!chirped && now > 3000) { chirped = true; snd::play(snd::SND_BOOT); }
 
   if (needSave && (int32_t)(now - saveAt) >= 0) { needSave = false; saveAll(); }
   if (now - lastDraw >= 250) { lastDraw = now; draw(); }
