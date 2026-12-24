@@ -15,6 +15,11 @@ Three sketches (four with the C3 beacon option). Open each one's .ino file in th
                      dashboard.h) in the CL_Hub folder next to CL_Hub.ino.
                      Dashboard: join the hidden Wi-Fi "CrashLanding-Hub"
                      (password tx9escape), open http://192.168.4.1
+  CL_Scanner       - PRODUCTION scanner firmware for every XIAO ESP32C3.
+                     Board XIAO_ESP32C3, USB CDC On Boot Enabled. Keep
+                     protocol.h next to CL_Scanner.ino (same file as the hub's).
+                     Power on holding the trigger to pick a name.
+                     Replaces CL_UIMockup / CL_UIMockupLive.
 
 One-time setup
 --------------

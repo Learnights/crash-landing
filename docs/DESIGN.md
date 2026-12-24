@@ -144,6 +144,18 @@ Cap PWM at ~70 % on a full LiPo (motor rated ~3 V).
 - Dashboard on the hub's own **hidden** Wi-Fi (so phones can't hot/cold it): roster, start/end,
   live banks/signal/votes, trust report, settings (all tuning numbers), sound test.
 
+## Scanner firmware (arduino/CL_Scanner), 23 Dec 2026
+
+- XIAO ESP32C3 only. Same screens and haptics as CL_UIMockupLive, driven by the hub.
+- Name: picked from the hub's roster (power on holding the trigger, or automatically if the saved
+  name isn't in the roster or another scanner owns it). Saved on the scanner.
+- Shows the hub's bank minus scan time the hub hasn't acknowledged yet; sends its running scan
+  total, so lost packets never lose or double-count time.
+- Votes: hold left/right; "SENDING..." until the hub echoes the vote, then "LOCKED IN".
+- Intro pages play only when the scanner sees a game start (not when rejoining mid-game).
+- A small "!" appears top right if the hub hasn't been heard for 5 s during a game.
+- Sends battery voltage (divider on D1) to the dashboard; "LOW BATTERY" under 3.45 V.
+
 ## Later / optional ideas
 
 - **Bonus boxes:** Super Mini + piezo hidden in the woods; beep when someone is near; claim for +15 s.
