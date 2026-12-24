@@ -211,10 +211,11 @@ function render(){
   '<div class="row" style="margin-top:8px">'+S.players.filter(p=>p.bound).map(p=>`<button class="small" onclick="if(confirm('Free the name ${esc(p.name)} so another scanner can take it?'))cmd('unbind',{slot:${S.players.indexOf(p)}})">Free ${esc(p.name)}</button>`).join('')+'</div>'
   :'<p class="muted">No scanners heard yet.</p>';
 
- if(!rosterDirty) $('roster').innerHTML=[...Array(8)].map((_,i)=>
-  `<input type="text" maxlength="8" placeholder="Player ${i+1}" value="${esc(S.players[i]?S.players[i].name:'')}" oninput="rosterDirty=true" autocapitalize="characters">`).join('');
- if(!setDirty&&meta.length) $('settings').innerHTML=meta.map(m=>
-  `<label for="s_${m.key}">${esc(m.label)}</label><input type="number" id="s_${m.key}" min="${m.lo}" max="${m.hi}" value="${S.settings[m.key]}" oninput="setDirty=true">`).join('');
+ const editing=el=>el.contains(document.activeElement);
+ if(!rosterDirty&&!editing($('roster'))) $('roster').innerHTML=[...Array(8)].map((_,i)=>
+  `<input type="text" maxlength="8" placeholder="Player ${i+1}" value="${esc(S.players[i]?S.players[i].name:'')}" onfocus="rosterDirty=true" oninput="rosterDirty=true" autocapitalize="characters">`).join('');
+ if(!setDirty&&!editing($('settings'))&&meta.length) $('settings').innerHTML=meta.map(m=>
+  `<label for="s_${m.key}">${esc(m.label)}</label><input type="number" id="s_${m.key}" min="${m.lo}" max="${m.hi}" value="${S.settings[m.key]}" onfocus="setDirty=true" oninput="setDirty=true">`).join('');
 }
 
 function renderTrust(){
