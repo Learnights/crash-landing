@@ -20,6 +20,8 @@ Three sketches (four with the C3 beacon option). Open each one's .ino file in th
                      protocol.h next to CL_Scanner.ino (same file as the hub's).
                      Power on holding the trigger to pick a name.
                      Replaces CL_UIMockup / CL_UIMockupLive.
+  CL_RangeTest     - range test on scanner hardware against the running hub:
+                     signal, packets/s, loss, worst/best; buzzes when lost.
 
 One-time setup
 --------------
